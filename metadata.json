@@ -1,0 +1,6 @@
+{
+  "name": "Corda — Afinador de Guitarra",
+  "description": "Afinador de guitarra de precisão em tempo real com deteção por microfone, mostrador analógico, tons de referência sintetizados, múltiplas afinações e metrónomo.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #090B10;
+  --color-surface: #11151E;
+  --color-surface-elevated: #161C28;
+  --color-hairline: #1F2736;
+  --color-hairline-strong: #2C374C;
+}
+
+@layer base {
+  html {
+    background-color: #090B10;
+    color: #F1F5F9;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+  }
+
+  /* Optical compensation for light text on dark obsidian surfaces */
+  body {
+    letter-spacing: 0.005em;
+  }
+
+  /* Custom precision range sliders */
+  input[type="range"].studio-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"].studio-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: #1F2736;
+  }
+
+  input[type="range"].studio-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: #F59E0B;
+    border: 2px solid #090B10;
+    margin-top: -5px;
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  input[type="range"].studio-slider:hover::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  input[type="range"].studio-slider:focus-visible {
+    outline: none;
+  }
+
+  input[type="range"].studio-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+  }
+
+  input[type="range"].studio-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: #1F2736;
+  }
+
+  input[type="range"].studio-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: #F59E0B;
+    border: 2px solid #090B10;
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
