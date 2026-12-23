@@ -24,6 +24,11 @@ class ReferenceToneSynthesizer {
     return this.ctx;
   }
 
+  /** True while any reference note is still playing. */
+  public isSounding(): boolean {
+    return this.activeNodes.size > 0;
+  }
+
   /** Stops all currently playing reference notes and scheduled loops/arpeggios. */
   public stopAll(): void {
     if (this.loopTimer !== null) {

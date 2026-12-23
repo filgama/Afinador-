@@ -10,6 +10,7 @@ export interface ManualTargetNote {
 interface TunerGaugeProps {
   reading: LivePitchReading;
   micState: MicState;
+  isDetectionPaused: boolean;
   manualTarget: ManualTargetNote | null;
   manualTargetHz: number | null;
   isChromatic: boolean;
@@ -50,6 +51,7 @@ function describeArc(
 export function TunerGauge({
   reading,
   micState,
+  isDetectionPaused,
   manualTarget,
   manualTargetHz,
   isChromatic,
@@ -268,6 +270,10 @@ export function TunerGauge({
                 <Mic className="w-4 h-4" aria-hidden="true" />
                 <span>Ativa o microfone para afinar em tempo real</span>
               </button>
+            ) : isDetectionPaused ? (
+              <span className="text-sm text-slate-400">
+                Em pausa enquanto toca o som de referência
+              </span>
             ) : !hasSignal ? (
               <span className="text-sm text-slate-400">
                 {isChromatic
