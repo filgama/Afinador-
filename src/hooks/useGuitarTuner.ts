@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { computeRms, detectPitchYin } from '../audio/pitchDetector';
+import { toneSynthesizer } from '../audio/toneSynthesizer';
 import {
   findClosestString,
   formatMidiNote,
@@ -41,6 +42,9 @@ interface UseGuitarTunerArgs {
 
 const IN_TUNE_THRESHOLD_CENTS = 3.2;
 const LOCK_DURATION_MS = 780;
+// Detection stays suspended this long after the reference tone stops
+// (analyser window ~85ms, plus output latency and room reverb)
+const REFERENCE_TAIL_MS = 250;
 
 const IDLE_READING: LivePitchReading = {
   status: 'idle',
@@ -75,6 +79,7 @@ export function useGuitarTuner({
   const [micState, setMicState] = useState<MicState>('inactive');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reading, setReading] = useState<LivePitchReading>(IDLE_READING);
+  const [isDetectionPaused, setIsDetectionPaused] = useState(false);
 
   // Waveform buffer exposed via ref for 60fps canvas drawing without extra React renders
   const waveformRef = useRef<Float32Array>(new Float32Array(2048));
@@ -116,6 +121,8 @@ export function useGuitarTuner({
   const inTuneSinceRef = useRef<number | null>(null);
   const inTuneStringRef = useRef<GuitarStringSpec['stringNumber'] | null>(null);
   const lockedReportedRef = useRef<boolean>(false);
+  const lastSoundingTimeRef = useRef<number>(-Infinity);
+  const detectionPausedRef = useRef<boolean>(false);
 
   const stopMic = useCallback(() => {
     // Invalidate any in-flight getUserMedia / AudioContext resume promise
@@ -141,11 +148,14 @@ export function useGuitarTuner({
     inTuneStringRef.current = null;
     lockedReportedRef.current = false;
     rmsRef.current = 0;
+    lastSoundingTimeRef.current = -Infinity;
+    detectionPausedRef.current = false;
     waveformRef.current.fill(0);
 
     setMicState('inactive');
     setErrorMessage(null);
     setReading(IDLE_READING);
+    setIsDetectionPaused(false);
   }, []);
 
   const startMic = useCallback(async () => {
@@ -235,7 +245,25 @@ export function useGuitarTuner({
         rmsRef.current = liveRms;
 
         const cfg = configRef.current;
-        const result = detectPitchYin(timeBuffer, activeCtx.sampleRate, cfg.noiseGate);
+
+        // Don't let the reference tone from the speakers count as a tuned string
+        if (toneSynthesizer.isSounding()) {
+          lastSoundingTimeRef.current = nowMs;
+        }
+        const paused = nowMs - lastSoundingTimeRef.current < REFERENCE_TAIL_MS;
+        if (paused !== detectionPausedRef.current) {
+          detectionPausedRef.current = paused;
+          setIsDetectionPaused(paused);
+        }
+        if (paused) {
+          freqHistoryRef.current = [];
+          inTuneSinceRef.current = null;
+          lockedReportedRef.current = false;
+        }
+
+        const result = paused
+          ? null
+          : detectPitchYin(timeBuffer, activeCtx.sampleRate, cfg.noiseGate);
 
         if (result && result.clarity >= 0.74) {
           // Reject isolated octave/harmonic spikes using short median window
@@ -392,6 +420,7 @@ export function useGuitarTuner({
     micState,
     errorMessage,
     reading,
+    isDetectionPaused,
     waveformRef,
     rmsRef,
     startMic,

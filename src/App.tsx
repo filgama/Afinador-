@@ -166,16 +166,24 @@ export default function App() {
 
   const isChromatic = activeView === 'chromatic';
 
-  const { micState, errorMessage, reading, waveformRef, rmsRef, startMic, stopMic } =
-    useGuitarTuner({
-      tuning,
-      a4Hz: settings.a4Hz,
-      notation: settings.notation,
-      isChromatic,
-      manualStringNumber: isChromatic ? null : manualStringNumber,
-      noiseGate: settings.noiseGate,
-      onStringLockedInTune: handleStringLockedInTune,
-    });
+  const {
+    micState,
+    errorMessage,
+    reading,
+    isDetectionPaused,
+    waveformRef,
+    rmsRef,
+    startMic,
+    stopMic,
+  } = useGuitarTuner({
+    tuning,
+    a4Hz: settings.a4Hz,
+    notation: settings.notation,
+    isChromatic,
+    manualStringNumber: isChromatic ? null : manualStringNumber,
+    noiseGate: settings.noiseGate,
+    onStringLockedInTune: handleStringLockedInTune,
+  });
 
   const clearPlayingIndicator = useCallback(() => {
     if (playingTimeoutRef.current !== null) {
@@ -571,6 +579,7 @@ export default function App() {
                 <TunerGauge
                   reading={reading}
                   micState={micState}
+                  isDetectionPaused={isDetectionPaused}
                   manualTarget={manualTarget}
                   manualTargetHz={manualTargetHz}
                   isChromatic={isChromatic}
