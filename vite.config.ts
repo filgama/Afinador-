@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Caminhos relativos: o GitHub Pages serve a app em /Afinador-/
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
